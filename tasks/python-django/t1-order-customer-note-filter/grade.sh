@@ -5,7 +5,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; WD="$1"
 DEST="$WD/saleor/graphql/order/tests/queries"
 cp "$HERE/acceptance/test_acceptance_customer_note.py" "$DEST/"
 cd "$WD"
-"$VENV/bin/python" -m pytest -q -p no:cacheprovider --reuse-db \
+"$VENV/bin/python" -m pytest -q -p no:cacheprovider -n 0 --reuse-db \
   saleor/graphql/order/tests/queries/test_acceptance_customer_note.py \
   saleor/graphql/order/tests/queries/test_order_with_where.py >"$WD/.grade.log" 2>&1
 rc=$?

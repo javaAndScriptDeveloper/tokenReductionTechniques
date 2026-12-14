@@ -39,7 +39,9 @@ def arm_env(repo: str, arm: str, cfg: Path) -> dict:
     if repo == "python-django":
         venv = WS / repo / "venv"
         env.update(VENV=str(venv), PATH=f"{venv}/bin:{env['PATH']}",
-                   DATABASE_URL=f"{PG}/saleor_{arm.replace('-', '_')}", SECRET_KEY="benchmark")
+                   DATABASE_URL=f"{PG}/saleor_{arm.replace('-', '_')}", SECRET_KEY="benchmark",
+                   # one pre-migrated test DB per arm (cloned from a template), no xdist worker DBs
+                   PYTEST_ADDOPTS="-n 0 --reuse-db")
     return env
 
 
@@ -61,6 +63,11 @@ def prepare(repo: str, arm: str) -> Path:
         shutil.rmtree(wd)
     wd.parent.mkdir(parents=True, exist_ok=True)
     sh(["cp", "-a", str(WS / repo / "base"), str(wd)])
+    for leftover in wd.rglob("*acceptance*"):  # never ship a grader's hidden test to the agent
+        if leftover.is_file() and "node_modules" not in leftover.parts:
+            leftover.unlink()
+    with open(wd / ".git" / "info" / "exclude", "a") as f:
+        f.write("\n.arm-ready\n.arm-prepare.log\n.grade.log\n.serena/\ngraphify-out/\n")
     cfg = config_dir(arm)
     t0 = time.time()
     p = sh(["bash", str(ROOT / "arms" / arm / "prepare.sh"), repo, str(wd), str(cfg)], cwd=wd,
@@ -70,7 +77,7 @@ def prepare(repo: str, arm: str) -> Path:
         raise RuntimeError(f"prepare {repo}/{arm} failed, see {wd}/.arm-prepare.log")
     git = ["git", "-c", "user.name=bench", "-c", "user.email=bench@localhost"]
     sh(git + ["add", "-A"], cwd=wd)
-    sh(git + ["commit", "-q", "--allow-empty", "-m", "arm-setup"], cwd=wd)
+    sh(git + ["commit", "-q", "--no-verify", "--allow-empty", "-m", "arm-setup"], cwd=wd)
     (wd / ".arm-ready").write_text(json.dumps({"prepare_seconds": round(time.time() - t0, 1)}))
     return wd
 
