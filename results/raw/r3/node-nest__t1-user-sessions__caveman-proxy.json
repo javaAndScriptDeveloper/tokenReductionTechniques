@@ -1,0 +1,32 @@
+{
+  "repo": "node-nest",
+  "task": "t1-user-sessions",
+  "arm": "caveman-proxy",
+  "repeat": 3,
+  "score": 1.0,
+  "timed_out": false,
+  "wall_seconds": 123.4,
+  "diff_lines": 383,
+  "versions": {
+    "claude": "2.1.346 (Claude Code)",
+    "caveman": "5.1.0",
+    "graphify": "graphify 0.9.130",
+    "serena": "Serena 2.1.1.dev0"
+  },
+  "started_at": "2026-12-14T21:04:12",
+  "model": "claude-sonnet-5-5",
+  "is_error": false,
+  "cost_usd": 0.2420238,
+  "num_turns": 10,
+  "duration_ms": 121726,
+  "segments": 1,
+  "input_tokens": 20,
+  "output_tokens": 8188,
+  "cache_read_tokens": 271558,
+  "cache_creation_tokens": 33237,
+  "total_input_tokens": 304815,
+  "tool_calls": {
+    "Bash": 9
+  },
+  "rate_limited": false
+}

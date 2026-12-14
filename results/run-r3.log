@@ -1,0 +1,36 @@
+[r3] python-django__t2-trace-checkout-complete__caveman-skill: score=1.0 cost=$0.284647 in=436506 out=6632 turns=11 51s
+[r3] java-spring__t2-trace-owner-details__serena: score=1.0 cost=$0.19037130000000002 in=267342 out=5241 turns=9 55s
+[r3] node-nest__t1-user-sessions__serena: score=1.0 cost=$0.13802799999999998 in=205826 out=2307 turns=8 34s
+[r3] node-nest__t1-user-sessions__baseline: score=1.0 cost=$0.13687300000000002 in=169797 out=2301 turns=7 33s
+[r3] java-spring__t2-trace-owner-details__baseline: score=0.923 cost=$0.1409635 in=94530 out=4192 turns=5 30s
+[r3] python-django__t1-order-customer-note-filter__caveman-proxy: usage limit / no result, stopping. Re-run the same command later.
+[r3] java-spring__t1-owner-search__caveman-skill: usage limit / no result, stopping. Re-run the same command later.
+[r3] python-django__t1-order-customer-note-filter__caveman-skill: usage limit / no result, stopping. Re-run the same command later.
+[r3] python-django__t1-order-customer-note-filter__caveman-skill: usage limit / no result, stopping. Re-run the same command later.
+[r3] java-spring__t1-owner-search__caveman-skill: usage limit / no result, stopping. Re-run the same command later.
+[r3] python-django__t1-order-customer-note-filter__caveman-proxy: usage limit / no result, stopping. Re-run the same command later.
+[r3] java-spring__t1-owner-search__caveman-skill: score=1.0 cost=$0.1584146 in=108093 out=1616 turns=6 68s
+[r3] java-spring__t2-trace-owner-details__caveman-skill: score=0.923 cost=$0.2079715 in=145847 out=4695 turns=5 36s
+[r3] python-django__t1-order-customer-note-filter__caveman-proxy: score=1.0 cost=$0.23127590000000003 in=377099 out=4151 turns=11 79s
+[r3] node-nest__t1-user-sessions__graphify: score=1.0 cost=$0.1369608 in=125568 out=1717 turns=6 40s
+[r3] node-nest__t2-trace-refresh__caveman-skill: score=1.0 cost=$0.2415437 in=212015 out=4331 turns=6 33s
+[r3] node-nest__t1-user-sessions__caveman-proxy: score=1.0 cost=$0.2420238 in=304815 out=8188 turns=10 123s
+[r3] python-django__t2-trace-checkout-complete__caveman-proxy: score=1.0 cost=$0.1867391 in=137464 out=3654 turns=9 32s
+[r3] python-django__t2-trace-checkout-complete__baseline: score=1.0 cost=$0.4107171 in=388851 out=6789 turns=10 51s
+[r3] python-django__t1-order-customer-note-filter__caveman-skill: score=1.0 cost=$0.2667091 in=297255 out=4012 turns=9 279s
+[r3] java-spring__t1-owner-search__graphify: score=1.0 cost=$0.1417678 in=152535 out=2148 turns=7 54s
+[r3] java-spring__t2-trace-owner-details__graphify: score=0.923 cost=$0.21313539999999997 in=184649 out=4534 turns=8 35s
+[r3] python-django__t2-trace-checkout-complete__serena: score=1.0 cost=$0.4527017 in=478090 out=8461 turns=14 71s
+[r3] java-spring__t1-owner-search__baseline: score=1.0 cost=$0.1420624 in=87319 out=1956 turns=4 42s
+[r3] python-django__t1-order-customer-note-filter__graphify: score=1.0 cost=$0.2402243 in=259415 out=1793 turns=6 76s
+[r3] python-django__t2-trace-checkout-complete__graphify: score=1.0 cost=$0.3912844 in=441955 out=6916 turns=11 65s
+[r3] java-spring__t1-owner-search__caveman-proxy: score=1.0 cost=$0.2520311 in=328680 out=8915 turns=13 172s
+[r3] node-nest__t2-trace-refresh__baseline: score=1.0 cost=$0.2167713 in=189939 out=4232 turns=7 31s
+[r3] python-django__t1-order-customer-note-filter__baseline: score=1.0 cost=$0.15522700000000003 in=157021 out=2047 turns=5 104s
+[r3] python-django__t1-order-customer-note-filter__serena: score=1.0 cost=$0.37712340000000005 in=747171 out=6138 turns=14 292s
+[r3] node-nest__t2-trace-refresh__serena: score=1.0 cost=$0.2604558 in=295359 out=5225 turns=10 43s
+[r3] node-nest__t2-trace-refresh__caveman-proxy: score=1.0 cost=$0.0920687 in=92384 out=2561 turns=6 34s
+[r3] node-nest__t2-trace-refresh__graphify: score=1.0 cost=$0.2053585 in=191426 out=3850 turns=6 31s
+[r3] java-spring__t1-owner-search__serena: score=1.0 cost=$0.1559858 in=124076 out=2411 turns=7 67s
+[r3] java-spring__t2-trace-owner-details__caveman-proxy: score=0.923 cost=$0.09937980000000002 in=96277 out=3034 turns=6 31s
+[r3] node-nest__t1-user-sessions__caveman-skill: score=1.0 cost=$0.2391143 in=295307 out=5071 turns=8 246s

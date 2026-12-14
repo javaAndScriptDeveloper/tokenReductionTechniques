@@ -1,0 +1,32 @@
+| repo | task | arm | runs | median $ | vs baseline | median input tok | median output tok | median turns | score |
+|---|---|---|---|---|---|---|---|---|---|
+| java-spring | t1-owner-search | baseline | 3 | 0.142 | +0.0% | 118978 | 2099 | 5 | 1.00 |
+| java-spring | t1-owner-search | caveman-proxy | 3 | 0.252 | +77.4% | 328680 | 8915 | 13 | 1.00 |
+| java-spring | t1-owner-search | caveman-skill | 3 | 0.158 | +11.5% | 108093 | 1616 | 6 | 1.00 |
+| java-spring | t1-owner-search | graphify | 3 | 0.142 | -0.2% | 152535 | 2148 | 7 | 1.00 |
+| java-spring | t1-owner-search | serena | 3 | 0.156 | +9.8% | 145133 | 2411 | 7 | 1.00 |
+| java-spring | t2-trace-owner-details | baseline | 3 | 0.187 | +0.0% | 94780 | 4192 | 5 | 0.92 |
+| java-spring | t2-trace-owner-details | caveman-proxy | 3 | 0.099 | -47.0% | 95622 | 2683 | 5 | 0.95 |
+| java-spring | t2-trace-owner-details | caveman-skill | 3 | 0.246 | +31.8% | 158464 | 4975 | 7 | 0.92 |
+| java-spring | t2-trace-owner-details | graphify | 3 | 0.203 | +8.7% | 214804 | 4559 | 8 | 0.95 |
+| java-spring | t2-trace-owner-details | serena | 3 | 0.225 | +20.4% | 267342 | 5297 | 9 | 0.95 |
+| node-nest | t1-user-sessions | baseline | 3 | 0.137 | +0.0% | 169797 | 2301 | 7 | 1.00 |
+| node-nest | t1-user-sessions | caveman-proxy | 3 | 0.216 | +57.9% | 305055 | 7886 | 11 | 1.00 |
+| node-nest | t1-user-sessions | caveman-skill | 3 | 0.312 | +127.8% | 452323 | 10114 | 9 | 1.00 |
+| node-nest | t1-user-sessions | graphify | 3 | 0.137 | +0.1% | 125568 | 1717 | 6 | 1.00 |
+| node-nest | t1-user-sessions | serena | 3 | 0.203 | +48.7% | 210484 | 2639 | 10 | 1.00 |
+| node-nest | t2-trace-refresh | baseline | 3 | 0.217 | +0.0% | 189939 | 4232 | 7 | 1.00 |
+| node-nest | t2-trace-refresh | caveman-proxy | 3 | 0.092 | -57.5% | 92384 | 2779 | 5 | 1.00 |
+| node-nest | t2-trace-refresh | caveman-skill | 3 | 0.233 | +7.6% | 212015 | 4331 | 6 | 1.00 |
+| node-nest | t2-trace-refresh | graphify | 3 | 0.183 | -15.5% | 165782 | 3850 | 6 | 1.00 |
+| node-nest | t2-trace-refresh | serena | 3 | 0.267 | +23.0% | 311164 | 5664 | 10 | 1.00 |
+| python-django | t1-order-customer-note-filter | baseline | 3 | 0.155 | +0.0% | 157021 | 2047 | 5 | 1.00 |
+| python-django | t1-order-customer-note-filter | caveman-proxy | 3 | 0.231 | +49.0% | 492477 | 5498 | 14 | 1.00 |
+| python-django | t1-order-customer-note-filter | caveman-skill | 3 | 0.267 | +71.8% | 338484 | 4012 | 10 | 1.00 |
+| python-django | t1-order-customer-note-filter | graphify | 3 | 0.241 | +55.2% | 262073 | 2046 | 6 | 1.00 |
+| python-django | t1-order-customer-note-filter | serena | 3 | 0.269 | +73.3% | 747171 | 5896 | 14 | 1.00 |
+| python-django | t2-trace-checkout-complete | baseline | 3 | 0.363 | +0.0% | 431199 | 6789 | 11 | 1.00 |
+| python-django | t2-trace-checkout-complete | caveman-proxy | 3 | 0.187 | -48.6% | 174830 | 3794 | 9 | 1.00 |
+| python-django | t2-trace-checkout-complete | caveman-skill | 3 | 0.362 | -0.4% | 428194 | 6474 | 11 | 1.00 |
+| python-django | t2-trace-checkout-complete | graphify | 3 | 0.408 | +12.4% | 469243 | 7011 | 13 | 1.00 |
+| python-django | t2-trace-checkout-complete | serena | 3 | 0.438 | +20.5% | 478090 | 8461 | 12 | 1.00 |

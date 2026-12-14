@@ -25,3 +25,9 @@
 [r1] python-django__t2-trace-checkout-complete__baseline: score=0.0 cost=$0.3363068 in=286377 out=3731 turns=7 31s
 [r1] python-django__t2-trace-checkout-complete__caveman-proxy: score=0.0 cost=$0 in=0 out=0 turns=1 2s
 [r1] node-nest__t2-trace-refresh__graphify: score=0.0 cost=$0 in=0 out=0 turns=1 1s
+[r1] python-django__t2-trace-checkout-complete__baseline: score=1.0 cost=$0.3630825 in=495239 out=6206 turns=11 48s
+[r1] python-django__t2-trace-checkout-complete__caveman-proxy: score=1.0 cost=$0.1998873 in=174830 out=4321 turns=9 39s
+[r1] node-nest__t2-trace-refresh__graphify: score=1.0 cost=$0.1831065 in=165782 out=4020 turns=5 34s
+[r1] java-spring__t1-owner-search__serena: score=1.0 cost=$0.2550715 in=323727 out=7808 turns=10 245s
+[r1] python-django__t1-order-customer-note-filter__serena: score=1.0 cost=$0.26896749999999997 in=137980 out=909 turns=2 491s
+[r1] python-django__t1-order-customer-note-filter__caveman-skill: score=1.0 cost=$0.27716529999999995 in=565981 out=5717 turns=15 658s
