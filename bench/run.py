@@ -63,8 +63,9 @@ def prepare(repo: str, arm: str) -> Path:
         shutil.rmtree(wd)
     wd.parent.mkdir(parents=True, exist_ok=True)
     sh(["cp", "-a", str(WS / repo / "base"), str(wd)])
-    for leftover in wd.rglob("*acceptance*"):  # never ship a grader's hidden test to the agent
-        if leftover.is_file() and "node_modules" not in leftover.parts:
+    hidden = {f.name for f in (ROOT / "tasks" / repo).glob("*/acceptance/*")}
+    for leftover in wd.rglob("*"):  # never ship a grader's hidden test to the agent
+        if leftover.name in hidden and "node_modules" not in leftover.parts:
             leftover.unlink()
     with open(wd / ".git" / "info" / "exclude", "a") as f:
         f.write("\n.arm-ready\n.arm-prepare.log\n.grade.log\n.serena/\ngraphify-out/\n")
