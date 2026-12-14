@@ -1,0 +1,241 @@
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
+index aa720f2..4df0f25 100644
+--- a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
+@@ -15,6 +15,8 @@
+  */
+ package org.springframework.samples.petclinic.customers.model;
+ 
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.Pageable;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ 
+ /**
+@@ -27,4 +29,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
+  * @author Michael Isvy
+  * @author Maciej Szarlinski
+  */
+-public interface OwnerRepository extends JpaRepository<Owner, Integer> { }
++public interface OwnerRepository extends JpaRepository<Owner, Integer> {
++
++    /** Case-insensitive last-name prefix search, filtered and paged by the database. */
++    Page<Owner> findByLastNameStartingWithIgnoreCase(String lastNamePrefix, Pageable pageable);
++}
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java
+new file mode 100644
+index 0000000..ed1c827
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java
+@@ -0,0 +1,17 @@
++package org.springframework.samples.petclinic.customers.web;
++
++import org.springframework.data.domain.Page;
++import org.springframework.samples.petclinic.customers.model.Owner;
++
++import java.util.List;
++
++/**
++ * One page of owners returned by the owner search endpoint.
++ */
++record OwnerPage(List<Owner> content, int page, int size, long totalElements, int totalPages) {
++
++    static OwnerPage of(Page<Owner> owners) {
++        return new OwnerPage(owners.getContent(), owners.getNumber(), owners.getSize(),
++            owners.getTotalElements(), owners.getTotalPages());
++    }
++}
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
+index 5b5a531..ef06de1 100644
+--- a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
+@@ -17,9 +17,12 @@ package org.springframework.samples.petclinic.customers.web;
+ 
+ import io.micrometer.core.annotation.Timed;
+ import jakarta.validation.Valid;
++import jakarta.validation.constraints.Max;
+ import jakarta.validation.constraints.Min;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Sort;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.samples.petclinic.customers.web.mapper.OwnerEntityMapper;
+ import org.springframework.samples.petclinic.customers.model.Owner;
+@@ -77,6 +80,18 @@ class OwnerResource {
+         return ownerRepository.findAll();
+     }
+ 
++    /**
++     * Search Owners by last name prefix, one page at a time
++     */
++    @GetMapping("/search")
++    public OwnerPage search(
++        @RequestParam(defaultValue = "") String lastName,
++        @RequestParam(defaultValue = "0") @Min(0) int page,
++        @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
++        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("lastName", "firstName", "id"));
++        return OwnerPage.of(ownerRepository.findByLastNameStartingWithIgnoreCase(lastName, pageRequest));
++    }
++
+     /**
+      * Update Owner
+      */
+diff --git a/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositorySearchTests.java b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositorySearchTests.java
+new file mode 100644
+index 0000000..fbd0421
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositorySearchTests.java
+@@ -0,0 +1,51 @@
++package org.springframework.samples.petclinic.customers.model;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Sort;
++import org.springframework.test.context.ActiveProfiles;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++/**
++ * Runs the search query against the seeded in-memory database.
++ */
++@SpringBootTest
++@ActiveProfiles("test")
++class OwnerRepositorySearchTests {
++
++    private static final Sort ORDER = Sort.by("lastName", "firstName", "id");
++
++    @Autowired
++    OwnerRepository repository;
++
++    @Test
++    void matchesPrefixCaseInsensitivelySortedByLastThenFirstName() {
++        Page<Owner> page = repository.findByLastNameStartingWithIgnoreCase("dAV", PageRequest.of(0, 10, ORDER));
++
++        assertThat(page.getContent()).extracting(Owner::getFirstName).containsExactly("Betty", "Harold");
++        assertThat(page.getTotalElements()).isEqualTo(2);
++    }
++
++    @Test
++    void doesNotMatchInfixAndTreatsWildcardsLiterally() {
++        assertThat(repository.findByLastNameStartingWithIgnoreCase("avis", PageRequest.of(0, 10, ORDER))).isEmpty();
++        assertThat(repository.findByLastNameStartingWithIgnoreCase("%", PageRequest.of(0, 10, ORDER))).isEmpty();
++    }
++
++    @Test
++    void pagesInTheDatabase() {
++        Page<Owner> first = repository.findByLastNameStartingWithIgnoreCase("", PageRequest.of(0, 4, ORDER));
++        Page<Owner> second = repository.findByLastNameStartingWithIgnoreCase("", PageRequest.of(1, 4, ORDER));
++
++        assertThat(first.getContent()).hasSize(4);
++        assertThat(first.getTotalElements()).isEqualTo(repository.count());
++        assertThat(first.getTotalPages()).isEqualTo((int) Math.ceil(repository.count() / 4.0));
++        assertThat(first.getContent()).extracting(Owner::getLastName).isSorted();
++        assertThat(second.getContent()).extracting(Owner::getId)
++            .doesNotContainAnyElementsOf(first.getContent().stream().map(Owner::getId).toList());
++    }
++}
+diff --git a/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java
+new file mode 100644
+index 0000000..1d2605a
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java
+@@ -0,0 +1,96 @@
++package org.springframework.samples.petclinic.customers.web;
++
++import java.util.List;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.data.domain.PageImpl;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Sort;
++import org.springframework.context.annotation.Import;
++import org.springframework.http.MediaType;
++import org.springframework.samples.petclinic.customers.web.mapper.OwnerEntityMapper;
++import org.springframework.samples.petclinic.customers.model.Owner;
++import org.springframework.samples.petclinic.customers.model.OwnerRepository;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.eq;
++import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verify;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@WebMvcTest(OwnerResource.class)
++@Import(OwnerEntityMapper.class)
++@ActiveProfiles("test")
++class OwnerResourceTest {
++
++    @Autowired
++    MockMvc mvc;
++
++    @MockitoBean
++    OwnerRepository ownerRepository;
++
++    @Test
++    void searchReturnsPageWithMetadata() throws Exception {
++        Owner owner = new Owner();
++        owner.setFirstName("George");
++        owner.setLastName("Franklin");
++        Pageable pageable = PageRequest.of(1, 2, Sort.by("lastName", "firstName", "id"));
++        given(ownerRepository.findByLastNameStartingWithIgnoreCase("fra", pageable))
++            .willReturn(new PageImpl<>(List.of(owner), pageable, 3));
++
++        mvc.perform(get("/owners/search").param("lastName", "fra").param("page", "1").param("size", "2")
++                .accept(MediaType.APPLICATION_JSON))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.content.length()").value(1))
++            .andExpect(jsonPath("$.content[0].lastName").value("Franklin"))
++            .andExpect(jsonPath("$.content[0].pets").isArray())
++            .andExpect(jsonPath("$.page").value(1))
++            .andExpect(jsonPath("$.size").value(2))
++            .andExpect(jsonPath("$.totalElements").value(3))
++            .andExpect(jsonPath("$.totalPages").value(2));
++    }
++
++    @Test
++    void searchDefaultsToAllOwnersFirstPageOfTwenty() throws Exception {
++        Pageable expected = PageRequest.of(0, 20, Sort.by("lastName", "firstName", "id"));
++        given(ownerRepository.findByLastNameStartingWithIgnoreCase("", expected))
++            .willReturn(new PageImpl<>(List.of(), expected, 0));
++
++        mvc.perform(get("/owners/search").accept(MediaType.APPLICATION_JSON))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.page").value(0))
++            .andExpect(jsonPath("$.size").value(20))
++            .andExpect(jsonPath("$.totalElements").value(0));
++    }
++
++    @Test
++    void searchRejectsOutOfRangeParameters() throws Exception {
++        for (String[] p : new String[][] {{"size", "0"}, {"size", "101"}, {"size", "-1"}, {"page", "-1"}}) {
++            mvc.perform(get("/owners/search").param(p[0], p[1])).andExpect(status().isBadRequest());
++        }
++        verify(ownerRepository, never()).findByLastNameStartingWithIgnoreCase(any(), any());
++    }
++
++    @Test
++    void searchAcceptsBoundarySizes() throws Exception {
++        given(ownerRepository.findByLastNameStartingWithIgnoreCase(eq(""), any()))
++            .willAnswer(i -> new PageImpl<Owner>(List.of(), i.getArgument(1), 0));
++        mvc.perform(get("/owners/search").param("size", "1")).andExpect(status().isOk());
++        mvc.perform(get("/owners/search").param("size", "100")).andExpect(status().isOk());
++    }
++
++    @Test
++    void findAllStillReturnsPlainList() throws Exception {
++        given(ownerRepository.findAll()).willReturn(List.of(new Owner()));
++        mvc.perform(get("/owners")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
++    }
++}

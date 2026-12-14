@@ -1,0 +1,36 @@
+FAIL src/session/session.acceptance.spec.ts
+  ● Test suite failed to run
+
+    An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_TYPE has failed the following constraints: isString 
+    ,An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_HOST has failed the following constraints: isString 
+    ,An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_PORT has failed the following constraints: max, min, isInt 
+    ,An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_PASSWORD has failed the following constraints: isString 
+    ,An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_NAME has failed the following constraints: isString 
+    ,An instance of EnvironmentVariablesValidator has failed the validation:
+     - property DATABASE_USERNAME has failed the following constraints: isString
+
+      15 |
+      16 |   if (errors.length > 0) {
+    > 17 |     throw new Error(errors.toString());
+         |           ^
+      18 |   }
+      19 |   return validatedConfig;
+      20 | }
+
+      at validateConfig (utils/validate-config.ts:17:11)
+      at database/config/database.config.ts:76:17
+      at Object.<anonymous> (roles/domain/role.ts:7:31)
+      at Object.<anonymous> (users/domain/user.ts:3:1)
+      at Object.<anonymous> (auth/dto/login-response.dto.ts:2:1)
+      at Object.<anonymous> (auth/auth.controller.ts:31:1)
+      at Object.<anonymous> (session/session.acceptance.spec.ts:6:1)
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        6.823 s, estimated 7 s

@@ -1,0 +1,353 @@
+diff --git a/src/auth/auth.controller.sessions.spec.ts b/src/auth/auth.controller.sessions.spec.ts
+new file mode 100644
+index 0000000..836306e
+--- /dev/null
++++ b/src/auth/auth.controller.sessions.spec.ts
+@@ -0,0 +1,38 @@
++// Domain classes read the database type at import time; stub the env-validated config.
++jest.mock('../database/config/database.config', () => ({
++  __esModule: true,
++  default: () => ({ isDocumentDatabase: false }),
++}));
++
++import { AuthController } from './auth.controller';
++import { AuthService } from './auth.service';
++import type { RequestWithUser } from '../utils/types/request-with-user.type';
++import type { JwtPayloadType } from './strategies/types/jwt-payload.type';
++
++describe('AuthController sessions', () => {
++  const request = {
++    user: { id: 7, sessionId: 2 },
++  } as unknown as RequestWithUser<JwtPayloadType>;
++  let authService: { findSessions: jest.Mock; revokeSession: jest.Mock };
++  let controller: AuthController;
++
++  beforeEach(() => {
++    authService = {
++      findSessions: jest.fn().mockResolvedValue([]),
++      revokeSession: jest.fn().mockResolvedValue(undefined),
++    };
++    controller = new AuthController(authService as unknown as AuthService);
++  });
++
++  it('should delegate GET sessions with the JWT user', async () => {
++    await controller.sessions(request);
++    expect(authService.findSessions).toHaveBeenCalledWith(request.user);
++  });
++
++  it('should delegate DELETE sessions/:id and returns nothing', async () => {
++    await expect(
++      controller.revokeSession(request, '3'),
++    ).resolves.toBeUndefined();
++    expect(authService.revokeSession).toHaveBeenCalledWith(request.user, '3');
++  });
++});
+diff --git a/src/auth/auth.controller.ts b/src/auth/auth.controller.ts
+index 714e397..06ee826 100644
+--- a/src/auth/auth.controller.ts
++++ b/src/auth/auth.controller.ts
+@@ -10,9 +10,18 @@ import {
+   Patch,
+   Delete,
+   SerializeOptions,
++  Param,
+ } from '@nestjs/common';
+ import { AuthService } from './auth.service';
+-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
++import {
++  ApiBearerAuth,
++  ApiNoContentResponse,
++  ApiNotFoundResponse,
++  ApiOkResponse,
++  ApiParam,
++  ApiTags,
++} from '@nestjs/swagger';
++import { SessionResponseDto } from './dto/session-response.dto';
+ import { AuthEmailLoginDto } from './dto/auth-email-login.dto';
+ import { AuthForgotPasswordDto } from './dto/auth-forgot-password.dto';
+ import { AuthConfirmEmailDto } from './dto/auth-confirm-email.dto';
+@@ -134,6 +143,35 @@ export class AuthController {
+     });
+   }
+ 
++  @ApiBearerAuth()
++  @Get('sessions')
++  @UseGuards(AuthGuard('jwt'))
++  @ApiOkResponse({
++    type: [SessionResponseDto],
++  })
++  @HttpCode(HttpStatus.OK)
++  public sessions(
++    @Request() request: RequestWithUser<JwtPayloadType>,
++  ): Promise<SessionResponseDto[]> {
++    return this.service.findSessions(request.user);
++  }
++
++  @ApiBearerAuth()
++  @Delete('sessions/:id')
++  @UseGuards(AuthGuard('jwt'))
++  @ApiParam({ name: 'id', type: String, required: true })
++  @ApiNoContentResponse()
++  @ApiNotFoundResponse({
++    description: 'Session not found or owned by another user',
++  })
++  @HttpCode(HttpStatus.NO_CONTENT)
++  public async revokeSession(
++    @Request() request: RequestWithUser<JwtPayloadType>,
++    @Param('id') id: string,
++  ): Promise<void> {
++    await this.service.revokeSession(request.user, id);
++  }
++
+   @ApiBearerAuth()
+   @SerializeOptions({
+     groups: ['me'],
+diff --git a/src/auth/auth.service.ts b/src/auth/auth.service.ts
+index 988f3ab..c99a3ff 100644
+--- a/src/auth/auth.service.ts
++++ b/src/auth/auth.service.ts
+@@ -28,6 +28,7 @@ import { Session } from '../session/domain/session';
+ import { SessionService } from '../session/session.service';
+ import { StatusEnum } from '../statuses/statuses.enum';
+ import { User } from '../users/domain/user';
++import { SessionResponseDto } from './dto/session-response.dto';
+ 
+ @Injectable()
+ export class AuthService {
+@@ -567,6 +568,43 @@ export class AuthService {
+     return this.sessionService.deleteById(data.sessionId);
+   }
+ 
++  async findSessions(
++    data: Pick<JwtPayloadType, 'id' | 'sessionId'>,
++  ): Promise<SessionResponseDto[]> {
++    const sessions = await this.sessionService.findByUserId({
++      userId: data.id,
++    });
++
++    // The hash is deliberately not copied: it is a refresh-token secret.
++    return sessions.map((session) => ({
++      id: session.id,
++      createdAt: session.createdAt,
++      updatedAt: session.updatedAt,
++      current: String(session.id) === String(data.sessionId),
++    }));
++  }
++
++  async revokeSession(
++    data: Pick<JwtPayloadType, 'id'>,
++    sessionId: string,
++  ): Promise<void> {
++    // Looking the id up among the caller's own sessions enforces ownership
++    // and turns malformed ids into a plain 404 instead of a DB cast error.
++    const sessions = await this.sessionService.findByUserId({
++      userId: data.id,
++    });
++    const session = sessions.find((item) => String(item.id) === sessionId);
++
++    if (!session) {
++      throw new NotFoundException({
++        status: HttpStatus.NOT_FOUND,
++        error: 'sessionNotFound',
++      });
++    }
++
++    await this.sessionService.deleteById(session.id);
++  }
++
+   private invalidLoginException(
+     errors: Record<string, string>,
+   ): UnprocessableEntityException {
+diff --git a/src/auth/auth.sessions.spec.ts b/src/auth/auth.sessions.spec.ts
+new file mode 100644
+index 0000000..61907c2
+--- /dev/null
++++ b/src/auth/auth.sessions.spec.ts
+@@ -0,0 +1,86 @@
++import { NotFoundException } from '@nestjs/common';
++import { AuthService } from './auth.service';
++import { SessionService } from '../session/session.service';
++import { Session } from '../session/domain/session';
++
++const makeSession = (id: number | string, hash = 'secret-hash'): Session =>
++  ({
++    id,
++    hash,
++    createdAt: new Date('2026-01-01'),
++    updatedAt: new Date('2026-01-02'),
++  }) as Session;
++
++describe('AuthService sessions', () => {
++  let sessionService: jest.Mocked<
++    Pick<SessionService, 'findByUserId' | 'deleteById'>
++  >;
++  let service: AuthService;
++
++  beforeEach(() => {
++    sessionService = {
++      findByUserId: jest.fn(),
++      deleteById: jest.fn().mockResolvedValue(undefined),
++    };
++    service = new AuthService(
++      {} as never,
++      {} as never,
++      sessionService as unknown as SessionService,
++      {} as never,
++      {} as never,
++    );
++  });
++
++  describe('findSessions', () => {
++    it('should list the user sessions, flags the current one and hides the hash', async () => {
++      sessionService.findByUserId.mockResolvedValue([
++        makeSession(1),
++        makeSession(2),
++      ]);
++
++      const result = await service.findSessions({ id: 7, sessionId: 2 });
++
++      expect(sessionService.findByUserId).toHaveBeenCalledWith({ userId: 7 });
++      expect(result.map((s) => [s.id, s.current])).toEqual([
++        [1, false],
++        [2, true],
++      ]);
++      expect(result[0]).not.toHaveProperty('hash');
++    });
++
++    it('should compare ids across string/number representations', async () => {
++      sessionService.findByUserId.mockResolvedValue([makeSession('abc')]);
++
++      const result = await service.findSessions({ id: 'u1', sessionId: 'abc' });
++
++      expect(result[0].current).toBe(true);
++    });
++  });
++
++  describe('revokeSession', () => {
++    it('should delete a session owned by the user', async () => {
++      sessionService.findByUserId.mockResolvedValue([makeSession(5)]);
++
++      await service.revokeSession({ id: 7 }, '5');
++
++      expect(sessionService.deleteById).toHaveBeenCalledWith(5);
++    });
++
++    it('should throw 404 for a session that is not among the user sessions', async () => {
++      sessionService.findByUserId.mockResolvedValue([makeSession(5)]);
++
++      await expect(service.revokeSession({ id: 7 }, '99')).rejects.toThrow(
++        NotFoundException,
++      );
++      expect(sessionService.deleteById).not.toHaveBeenCalled();
++    });
++
++    it('should throw 404 for a malformed id', async () => {
++      sessionService.findByUserId.mockResolvedValue([]);
++
++      await expect(
++        service.revokeSession({ id: 7 }, 'not-an-id'),
++      ).rejects.toThrow(NotFoundException);
++    });
++  });
++});
+diff --git a/src/auth/dto/session-response.dto.ts b/src/auth/dto/session-response.dto.ts
+new file mode 100644
+index 0000000..281a0f2
+--- /dev/null
++++ b/src/auth/dto/session-response.dto.ts
+@@ -0,0 +1,26 @@
++import { ApiProperty } from '@nestjs/swagger';
++import { Session } from '../../session/domain/session';
++import databaseConfig from '../../database/config/database.config';
++import { DatabaseConfig } from '../../database/config/database-config.type';
++
++// <database-block>
++const idType = (databaseConfig() as DatabaseConfig).isDocumentDatabase
++  ? String
++  : Number;
++// </database-block>
++
++export class SessionResponseDto {
++  @ApiProperty({ type: idType })
++  id: Session['id'];
++
++  @ApiProperty()
++  createdAt: Date;
++
++  @ApiProperty()
++  updatedAt: Date;
++
++  @ApiProperty({
++    description: 'True for the session the request was authenticated with',
++  })
++  current: boolean;
++}
+diff --git a/src/session/infrastructure/persistence/document/repositories/session.repository.ts b/src/session/infrastructure/persistence/document/repositories/session.repository.ts
+index 4e5a9e8..131367d 100644
+--- a/src/session/infrastructure/persistence/document/repositories/session.repository.ts
++++ b/src/session/infrastructure/persistence/document/repositories/session.repository.ts
+@@ -20,6 +20,16 @@ export class SessionDocumentRepository implements SessionRepository {
+     return sessionObject ? SessionMapper.toDomain(sessionObject) : null;
+   }
+ 
++  async findByUserId(conditions: { userId: User['id'] }): Promise<Session[]> {
++    const sessionObjects = await this.sessionModel
++      .find({ user: conditions.userId.toString() })
++      .sort({ createdAt: -1 });
++
++    return sessionObjects.map((sessionObject) =>
++      SessionMapper.toDomain(sessionObject),
++    );
++  }
++
+   async create(data: Session): Promise<Session> {
+     const persistenceModel = SessionMapper.toPersistence(data);
+     const createdSession = new this.sessionModel(persistenceModel);
+diff --git a/src/session/infrastructure/persistence/relational/repositories/session.repository.ts b/src/session/infrastructure/persistence/relational/repositories/session.repository.ts
+index 18cd5d6..b51a1a6 100644
+--- a/src/session/infrastructure/persistence/relational/repositories/session.repository.ts
++++ b/src/session/infrastructure/persistence/relational/repositories/session.repository.ts
+@@ -27,6 +27,15 @@ export class SessionRelationalRepository implements SessionRepository {
+     return entity ? SessionMapper.toDomain(entity) : null;
+   }
+ 
++  async findByUserId(conditions: { userId: User['id'] }): Promise<Session[]> {
++    const entities = await this.sessionRepository.find({
++      where: { user: { id: Number(conditions.userId) } },
++      order: { createdAt: 'DESC' },
++    });
++
++    return entities.map((entity) => SessionMapper.toDomain(entity));
++  }
++
+   async create(data: Session): Promise<Session> {
+     const persistenceModel = SessionMapper.toPersistence(data);
+     return this.sessionRepository.save(
+diff --git a/src/session/infrastructure/persistence/session.repository.ts b/src/session/infrastructure/persistence/session.repository.ts
+index d7889ce..36a1a74 100644
+--- a/src/session/infrastructure/persistence/session.repository.ts
++++ b/src/session/infrastructure/persistence/session.repository.ts
+@@ -5,6 +5,8 @@ import { Session } from '../../domain/session';
+ export abstract class SessionRepository {
+   abstract findById(id: Session['id']): Promise<NullableType<Session>>;
+ 
++  abstract findByUserId(conditions: { userId: User['id'] }): Promise<Session[]>;
++
+   abstract create(
+     data: Omit<Session, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>,
+   ): Promise<Session>;
+diff --git a/src/session/session.service.ts b/src/session/session.service.ts
+index b0124af..196f8fc 100644
+--- a/src/session/session.service.ts
++++ b/src/session/session.service.ts
+@@ -13,6 +13,10 @@ export class SessionService {
+     return this.sessionRepository.findById(id);
+   }
+ 
++  findByUserId(conditions: { userId: User['id'] }): Promise<Session[]> {
++    return this.sessionRepository.findByUserId(conditions);
++  }
++
+   create(
+     data: Omit<Session, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>,
+   ): Promise<Session> {
