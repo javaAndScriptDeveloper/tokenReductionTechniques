@@ -26,5 +26,7 @@
   "total_input_tokens": 305055,
   "tool_calls": {
     "Bash": 10
-  }
+  },
+  "segments": 1,
+  "rate_limited": false
 }

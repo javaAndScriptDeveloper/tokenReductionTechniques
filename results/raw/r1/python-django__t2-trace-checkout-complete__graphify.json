@@ -27,5 +27,7 @@
   "tool_calls": {
     "Bash": 10,
     "Read": 3
-  }
+  },
+  "segments": 1,
+  "rate_limited": false
 }

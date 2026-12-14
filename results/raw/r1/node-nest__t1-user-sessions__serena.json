@@ -29,5 +29,7 @@
     "mcp__serena__initial_instructions": 1,
     "mcp__serena__serena_repl": 7,
     "Bash": 6
-  }
+  },
+  "segments": 1,
+  "rate_limited": false
 }

@@ -1,0 +1,164 @@
+16:08:02.085 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [org.springframework.samples.petclinic.customers.web.OwnerSearchTest]: OwnerSearchTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:08:02.998 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration org.springframework.samples.petclinic.customers.CustomersServiceApplication for test class org.springframework.samples.petclinic.customers.web.OwnerSearchTest
+16:08:07,471 |-WARN in ch.qos.logback.core.model.processor.ImplicitModelHandler - Ignoring unknown property [jmxConfigurator] in [ch.qos.logback.classic.LoggerContext]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-14T16:08:08.260+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.OwnerSearchTest    : Starting OwnerSearchTest using Java 17.0.21.1 with PID 617864 (started by vampir in /home/vampir/petProjects/articlesCode/tokenReductionTechniques/workspace/java-spring/arms/serena/spring-petclinic-customers-service)
+2026-12-14T16:08:08.279+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.OwnerSearchTest    : The following 1 profile is active: "test"
+2026-12-14T16:08:08.413+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://localhost:8888/
+2026-12-14T16:08:08.422+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Exception on Url - http://localhost:8888/:org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8888/customers-service/test": Connection refused. Will be trying the next url if available
+2026-12-14T16:08:08.428+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Could not locate PropertySource ([ConfigServerConfigDataResource@f1f7db2 uris = array<String>['http://localhost:8888/'], optional = true, profiles = 'test']): I/O error on GET request for "http://localhost:8888/customers-service/test": Connection refused
+2026-12-14T16:08:08.441+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://localhost:8888/
+2026-12-14T16:08:08.446+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Exception on Url - http://localhost:8888/:org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8888/customers-service/default": Connection refused. Will be trying the next url if available
+2026-12-14T16:08:08.452+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Could not locate PropertySource ([ConfigServerConfigDataResource@4462efe1 uris = array<String>['http://localhost:8888/'], optional = true, profiles = 'default']): I/O error on GET request for "http://localhost:8888/customers-service/default": Connection refused
+2026-12-14T16:08:13.301+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T16:08:14.013+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 605 ms. Found 2 JPA repository interfaces.
+2026-12-14T16:08:15.537+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.cloud.context.scope.GenericScope     : BeanFactory id=ef5e0e15-dac0-3754-8bd6-1ecde7597313
+2026-12-14T16:08:17.785+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T16:08:18.850+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Driver does not support get/set network timeout for connections. (feature not supported)
+2026-12-14T16:08:18.863+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.hsqldb.jdbc.JDBCConnection@66a99584
+2026-12-14T16:08:18.882+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T16:08:21.666+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T16:08:21.974+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-14T16:08:23.758+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T16:08:24.034+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:hsqldb:mem:8e486d9b-96fd-487e-a80b-70402130bd66]
+	Database driver: HSQL Database Engine Driver
+	Database dialect: HSQLDialect
+	Database version: 2.7.3
+	Default catalog/schema: PUBLIC/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T16:08:24.437+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.deprecation            : HHH90000033: Encountered use of deprecated annotation [interface jakarta.persistence.Temporal] at org.springframework.samples.petclinic.customers.model.Pet.birthDate.
+2026-12-14T16:08:26.942+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T16:08:26.955+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T16:08:27.143+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T16:08:28.605+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-14T16:08:30.598+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-14T16:08:30.603+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-14T16:08:30.635+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-14T16:08:30.690+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 85 ms
+2026-12-14T16:08:30.819+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestClient.
+2026-12-14T16:08:31.025+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-12-14T16:08:31.232+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.OwnerSearchTest    : Started OwnerSearchTest in 26.972 seconds (process running for 33.467)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-14T16:08:33.741+02:00  WARN 617864 --- [customers-service] [           main] [6b1ff861c391b37ffa8f256fdc26a2b8-fa8f256fdc26a2b8] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.method.annotation.MethodArgumentTypeMismatchException: Method parameter 'size': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: "abc"]
+2026-12-14T16:08:33.830+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.springframework.samples.petclinic.customers.web.PetResourceTest]: PetResourceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-14T16:08:33.864+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.springframework.samples.petclinic.customers.CustomersServiceApplication for test class org.springframework.samples.petclinic.customers.web.PetResourceTest
+16:08:34,063 |-WARN in ch.qos.logback.core.model.processor.ImplicitModelHandler - Ignoring unknown property [jmxConfigurator] in [ch.qos.logback.classic.LoggerContext]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-14T16:08:34.116+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.PetResourceTest    : Starting PetResourceTest using Java 17.0.21.1 with PID 617864 (started by vampir in /home/vampir/petProjects/articlesCode/tokenReductionTechniques/workspace/java-spring/arms/serena/spring-petclinic-customers-service)
+2026-12-14T16:08:34.118+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.PetResourceTest    : The following 1 profile is active: "test"
+2026-12-14T16:08:34.123+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://localhost:8888/
+2026-12-14T16:08:34.124+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Exception on Url - http://localhost:8888/:org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8888/customers-service/test": Connection refused. Will be trying the next url if available
+2026-12-14T16:08:34.126+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Could not locate PropertySource ([ConfigServerConfigDataResource@1f22ac9b uris = array<String>['http://localhost:8888/'], optional = true, profiles = 'test']): I/O error on GET request for "http://localhost:8888/customers-service/test": Connection refused
+2026-12-14T16:08:34.126+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Fetching config from server at : http://localhost:8888/
+2026-12-14T16:08:34.127+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Exception on Url - http://localhost:8888/:org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8888/customers-service/default": Connection refused. Will be trying the next url if available
+2026-12-14T16:08:34.127+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] o.s.c.c.c.ConfigServerConfigDataLoader   : Could not locate PropertySource ([ConfigServerConfigDataResource@12a9cd43 uris = array<String>['http://localhost:8888/'], optional = true, profiles = 'default']): I/O error on GET request for "http://localhost:8888/customers-service/default": Connection refused
+2026-12-14T16:08:35.685+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-14T16:08:35.690+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-14T16:08:35.694+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-14T16:08:35.740+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.PetResourceTest    : Started PetResourceTest in 1.863 seconds (process running for 37.975)
+2026-12-14T16:08:36.051+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.PetResource        : Saving pet [Pet@6fc3e2fe id = 2, name = 'Updated', birthDate = Wed Jan 01 02:00:00 EET 2020, type = [null], ownerFirstname = 'George', ownerLastname = 'Bush']
+2026-12-14T16:08:36.582+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.customers.web.PetResource        : Saving pet [Pet@1b080b41 id = [null], name = 'New pet', birthDate = Wed Jan 01 02:00:00 EET 2020, type = [null], ownerFirstname = 'George', ownerLastname = 'Bush']
+2026-12-14T16:08:36.599+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.springframework.samples.petclinic.customers.web.OwnerSearchAcceptanceTest]: OwnerSearchAcceptanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-14T16:08:36.604+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.springframework.samples.petclinic.customers.CustomersServiceApplication for test class org.springframework.samples.petclinic.customers.web.OwnerSearchAcceptanceTest
+2026-12-14T16:08:37.140+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [org.springframework.samples.petclinic.customers.KubernetesProfileTests]: KubernetesProfileTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-14T16:08:37.165+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration org.springframework.samples.petclinic.customers.CustomersServiceApplication for test class org.springframework.samples.petclinic.customers.KubernetesProfileTests
+16:08:37,363 |-WARN in ch.qos.logback.core.model.processor.ImplicitModelHandler - Ignoring unknown property [jmxConfigurator] in [ch.qos.logback.classic.LoggerContext]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-14T16:08:37.416+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.c.KubernetesProfileTests         : Starting KubernetesProfileTests using Java 17.0.21.1 with PID 617864 (started by vampir in /home/vampir/petProjects/articlesCode/tokenReductionTechniques/workspace/java-spring/arms/serena/spring-petclinic-customers-service)
+2026-12-14T16:08:37.418+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.c.KubernetesProfileTests         : The following 1 profile is active: "kubernetes"
+2026-12-14T16:08:38.413+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T16:08:38.449+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 25 ms. Found 2 JPA repository interfaces.
+2026-12-14T16:08:38.743+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.cloud.context.scope.GenericScope     : BeanFactory id=e7057f77-ee72-39b0-926b-9e3e0a68c9a0
+2026-12-14T16:08:39.027+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-14T16:08:39.106+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.pool.PoolBase          : HikariPool-2 - Driver does not support get/set network timeout for connections. (feature not supported)
+2026-12-14T16:08:39.112+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.hsqldb.jdbc.JDBCConnection@556c126f
+2026-12-14T16:08:39.113+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-14T16:08:39.639+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-14T16:08:39.700+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T16:08:39.714+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:hsqldb:mem:a63a321b-934e-47f2-9f0a-50665996afad]
+	Database driver: HSQL Database Engine Driver
+	Database dialect: HSQLDialect
+	Database version: 2.7.3
+	Default catalog/schema: PUBLIC/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-14T16:08:39.726+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.deprecation            : HHH90000033: Encountered use of deprecated annotation [interface jakarta.persistence.Temporal] at org.springframework.samples.petclinic.customers.model.Pet.birthDate.
+2026-12-14T16:08:39.861+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T16:08:39.949+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T16:08:40.283+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-14T16:08:40.725+02:00  WARN 617864 --- [customers-service] [/api/v2/spans}}] [                                                 ] z.r.i.AsyncReporter$BoundedAsyncReporter : Spans were dropped due to exceptions. All subsequent errors will be logged at FINE level.
+2026-12-14T16:08:40.726+02:00  WARN 617864 --- [customers-service] [/api/v2/spans}}] [                                                 ] z.r.i.AsyncReporter$BoundedAsyncReporter : Dropped 1 spans due to ConnectException()
+
+java.net.ConnectException
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:900)
+	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+	at org.springframework.boot.zipkin.autoconfigure.ZipkinHttpClientSender.postSpans(ZipkinHttpClientSender.java:47)
+	at org.springframework.boot.zipkin.autoconfigure.HttpSender.postSpans(HttpSender.java:57)
+	at org.springframework.boot.zipkin.autoconfigure.HttpSender.postSpans(HttpSender.java:29)
+	at zipkin2.reporter.BaseHttpSender.send(BaseHttpSender.java:123)
+	at zipkin2.reporter.internal.AsyncReporter$BoundedAsyncReporter.flush(AsyncReporter.java:266)
+	at zipkin2.reporter.internal.AsyncReporter$Flusher.run(AsyncReporter.java:352)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Caused by: java.net.ConnectException
+	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1107)
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:203)
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:238)
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:214)
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934)
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	... 1 common frames omitted
+Caused by: java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:195)
+	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:760)
+	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:848)
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$0(PlainHttpConnection.java:187)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:569)
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:189)
+	... 9 common frames omitted
+
+2026-12-14T16:08:41.314+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestClient.
+2026-12-14T16:08:41.445+02:00  WARN 617864 --- [customers-service] [           main] [                                                 ] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-12-14T16:08:41.454+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-14T16:08:41.548+02:00  INFO 617864 --- [customers-service] [           main] [                                                 ] o.s.s.p.c.KubernetesProfileTests         : Started KubernetesProfileTests in 4.368 seconds (process running for 43.781)

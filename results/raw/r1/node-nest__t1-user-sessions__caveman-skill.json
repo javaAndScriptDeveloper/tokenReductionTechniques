@@ -28,5 +28,7 @@
     "Bash": 7,
     "Read": 1
   },
-  "regraded": true
+  "regraded": true,
+  "segments": 1,
+  "rate_limited": false
 }

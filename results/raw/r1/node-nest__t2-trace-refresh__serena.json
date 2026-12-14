@@ -28,5 +28,7 @@
     "ToolSearch": 1,
     "mcp__serena__initial_instructions": 1,
     "mcp__serena__serena_repl": 5
-  }
+  },
+  "segments": 1,
+  "rate_limited": false
 }

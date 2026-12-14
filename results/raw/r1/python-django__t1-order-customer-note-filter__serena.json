@@ -1,0 +1,36 @@
+{
+  "repo": "python-django",
+  "task": "t1-order-customer-note-filter",
+  "arm": "serena",
+  "repeat": 1,
+  "score": 1.0,
+  "timed_out": false,
+  "wall_seconds": 491.4,
+  "diff_lines": 152,
+  "versions": {
+    "claude": "2.1.346 (Claude Code)",
+    "caveman": "5.1.0",
+    "graphify": "graphify 0.9.130",
+    "serena": "Serena 2.1.1.dev0"
+  },
+  "started_at": "2026-12-14T16:01:26",
+  "model": "claude-sonnet-5-5",
+  "is_error": false,
+  "cost_usd": 0.26896749999999997,
+  "num_turns": 19,
+  "duration_ms": 478185,
+  "input_tokens": 32,
+  "output_tokens": 5896,
+  "cache_read_tokens": 726155,
+  "cache_creation_tokens": 34332,
+  "total_input_tokens": 760519,
+  "tool_calls": {
+    "mcp__serena__initial_instructions": 1,
+    "ToolSearch": 1,
+    "mcp__serena__serena_repl": 10,
+    "Skill": 1,
+    "Bash": 3
+  },
+  "rate_limited": false,
+  "segments": 2
+}

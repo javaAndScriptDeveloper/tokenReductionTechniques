@@ -27,5 +27,7 @@
   "tool_calls": {
     "Bash": 8,
     "Skill": 1
-  }
+  },
+  "segments": 1,
+  "rate_limited": false
 }

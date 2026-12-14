@@ -80,3 +80,25 @@ def test_parse_stream_empty_stream_counts_as_rate_limited(tmp_path: Path):
     stream = tmp_path / "s.jsonl"
     stream.write_text("")
     assert parse_stream(stream)["rate_limited"] is True
+
+
+def test_parse_stream_sums_segments_when_session_has_several_results(tmp_path: Path):
+    # A background task (e.g. a long test run) makes Claude Code emit one result per segment:
+    # usage/num_turns/duration are per segment, total_cost_usd is cumulative.
+    def res(turns, cost, cread, out, text):
+        return {"type": "result", "is_error": False, "num_turns": turns, "total_cost_usd": cost,
+                "duration_ms": 100, "result": text,
+                "usage": {"input_tokens": 1, "output_tokens": out, "cache_read_input_tokens": cread,
+                          "cache_creation_input_tokens": 10}}
+    stream = tmp_path / "s.jsonl"
+    stream.write_text("\n".join(json.dumps(e) for e in [res(17, 0.24, 1000, 50, "waiting"),
+                                                         res(2, 0.27, 300, 9, "final")]))
+    m = parse_stream(stream)
+    assert m["answer"] == "final"
+    assert m["cost_usd"] == 0.27
+    assert m["num_turns"] == 19
+    assert m["output_tokens"] == 59
+    assert m["cache_read_tokens"] == 1300
+    assert m["total_input_tokens"] == 1300 + 20 + 2
+    assert m["duration_ms"] == 200
+    assert m["segments"] == 2
