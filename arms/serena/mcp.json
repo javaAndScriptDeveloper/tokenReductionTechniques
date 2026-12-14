@@ -1,0 +1,1 @@
+{"mcpServers": {"serena": {"command": "serena", "args": ["start-mcp-server", "--context", "claude-code", "--project", "{WD}", "--enable-web-dashboard", "false", "--headless"]}}}

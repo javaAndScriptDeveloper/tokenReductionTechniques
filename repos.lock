@@ -1,0 +1,4 @@
+# id            url                                                         commit
+java-spring     https://github.com/spring-petclinic/spring-petclinic-microservices 13ada3ceb08d51569ce8a0fbb20f34ca64a6ef8c
+node-nest       https://github.com/brocoders/nestjs-boilerplate              9620f159eefe38f47747d02ab162852367c5472c
+python-django   https://github.com/saleor/saleor                             7131a970fdf1170822d2a31ff88b7366e0ac6266
