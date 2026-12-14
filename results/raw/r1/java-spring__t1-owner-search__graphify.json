@@ -1,0 +1,31 @@
+{
+  "repo": "java-spring",
+  "task": "t1-owner-search",
+  "arm": "graphify",
+  "repeat": 1,
+  "score": 1.0,
+  "timed_out": false,
+  "wall_seconds": 127.6,
+  "diff_lines": 0,
+  "versions": {
+    "claude": "2.1.346 (Claude Code)",
+    "caveman": "5.1.0",
+    "graphify": "graphify 0.9.130",
+    "serena": "Serena 2.1.1.dev0"
+  },
+  "started_at": "2026-12-14T15:52:56",
+  "model": "claude-sonnet-5-5",
+  "is_error": false,
+  "cost_usd": 0.2549341,
+  "num_turns": 8,
+  "duration_ms": 127312,
+  "input_tokens": 14,
+  "output_tokens": 7693,
+  "cache_read_tokens": 228001,
+  "cache_creation_tokens": 38794,
+  "total_input_tokens": 266809,
+  "tool_calls": {
+    "Bash": 6,
+    "Write": 1
+  }
+}

@@ -40,4 +40,7 @@ def parse_stream(path: Path) -> dict:
         "cache_creation_tokens": ccreate,
         "total_input_tokens": inp + cread + ccreate,
         "tool_calls": dict(tools),
+        # no result at all, or the API refused for quota: not a measurement, must be re-run
+        "rate_limited": result is None or result.get("api_error_status") == 429
+        or result.get("api_error") in ("usage_limit_reached", "rate_limit_error"),
     }

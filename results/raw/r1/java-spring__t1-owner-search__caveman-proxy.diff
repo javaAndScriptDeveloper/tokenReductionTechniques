@@ -1,0 +1,246 @@
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
+index aa720f2..6cdbf68 100644
+--- a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/model/OwnerRepository.java
+@@ -15,7 +15,11 @@
+  */
+ package org.springframework.samples.petclinic.customers.model;
+ 
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.Pageable;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
+ 
+ /**
+  * Repository class for <code>Owner</code> domain objects All method names are compliant with Spring Data naming
+@@ -27,4 +31,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
+  * @author Michael Isvy
+  * @author Maciej Szarlinski
+  */
+-public interface OwnerRepository extends JpaRepository<Owner, Integer> { }
++public interface OwnerRepository extends JpaRepository<Owner, Integer> {
++
++    /**
++     * Case-insensitive last name prefix search. {@code prefix} is a LIKE pattern body: the caller must escape
++     * {@code \}, {@code %} and {@code _} with {@code \}; an empty prefix matches every owner.
++     */
++    @Query("select o from Owner o where lower(o.lastName) like lower(concat(:prefix, '%')) escape '\\'")
++    Page<Owner> searchByLastNamePrefix(@Param("prefix") String prefix, Pageable pageable);
++}
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java
+new file mode 100644
+index 0000000..79fe5c4
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerPage.java
+@@ -0,0 +1,16 @@
++package org.springframework.samples.petclinic.customers.web;
++
++import org.springframework.data.domain.Page;
++import org.springframework.samples.petclinic.customers.model.Owner;
++
++import java.util.List;
++
++/**
++ * One page of owners; a stable JSON shape independent of Spring Data's {@link Page} serialization.
++ */
++record OwnerPage(List<Owner> content, int page, int size, long totalElements, int totalPages) {
++
++    static OwnerPage of(Page<Owner> p) {
++        return new OwnerPage(p.getContent(), p.getNumber(), p.getSize(), p.getTotalElements(), p.getTotalPages());
++    }
++}
+diff --git a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
+index 5b5a531..6082fae 100644
+--- a/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
++++ b/spring-petclinic-customers-service/src/main/java/org/springframework/samples/petclinic/customers/web/OwnerResource.java
+@@ -17,9 +17,12 @@ package org.springframework.samples.petclinic.customers.web;
+ 
+ import io.micrometer.core.annotation.Timed;
+ import jakarta.validation.Valid;
++import jakarta.validation.constraints.Max;
+ import jakarta.validation.constraints.Min;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Sort;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.samples.petclinic.customers.web.mapper.OwnerEntityMapper;
+ import org.springframework.samples.petclinic.customers.model.Owner;
+@@ -77,6 +80,19 @@ class OwnerResource {
+         return ownerRepository.findAll();
+     }
+ 
++    /**
++     * Search Owners by last name prefix, one page at a time
++     */
++    @GetMapping("/search")
++    public OwnerPage search(@RequestParam(required = false, defaultValue = "") String lastName,
++                            @RequestParam(defaultValue = "0") @Min(0) int page,
++                            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
++        String prefix = lastName.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
++        // id as final tie-breaker keeps pages stable for owners sharing both names
++        PageRequest pageable = PageRequest.of(page, size, Sort.by("lastName", "firstName", "id"));
++        return OwnerPage.of(ownerRepository.searchByLastNamePrefix(prefix, pageable));
++    }
++
+     /**
+      * Update Owner
+      */
+diff --git a/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositoryTest.java b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositoryTest.java
+new file mode 100644
+index 0000000..67238d2
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/model/OwnerRepositoryTest.java
+@@ -0,0 +1,68 @@
++package org.springframework.samples.petclinic.customers.model;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.transaction.annotation.Transactional;
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Sort;
++import org.springframework.test.context.ActiveProfiles;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++@SpringBootTest
++@Transactional
++@ActiveProfiles("test")
++class OwnerRepositoryTest {
++
++    private static final Sort ORDER = Sort.by("lastName", "firstName", "id");
++
++    @Autowired
++    OwnerRepository owners;
++
++    private void owner(String first, String last) {
++        Owner o = new Owner();
++        o.setFirstName(first);
++        o.setLastName(last);
++        o.setAddress("1 Main St");
++        o.setCity("Town");
++        o.setTelephone("123");
++        owners.save(o);
++    }
++
++    @Test
++    void matchesPrefixCaseInsensitivelySortedAndPaged() {
++        owner("Zed", "Zzorro");
++        owner("Amy", "Zzorro");
++        owner("Bob", "Zzbee");
++        owner("Dan", "ZZalpha");
++        owner("Cat", "Xzzother");
++
++        Page<Owner> first = owners.searchByLastNamePrefix("zZ", PageRequest.of(0, 2, ORDER));
++        Page<Owner> second = owners.searchByLastNamePrefix("zZ", PageRequest.of(1, 2, ORDER));
++
++        assertThat(first.getTotalElements()).isEqualTo(4);
++        assertThat(first.getTotalPages()).isEqualTo(2);
++        assertThat(first.getContent()).extracting(Owner::getFirstName).containsExactly("Dan", "Bob");
++        assertThat(second.getContent()).extracting(Owner::getFirstName).containsExactly("Amy", "Zed");
++    }
++
++    @Test
++    void emptyPrefixMatchesAll() {
++        owner("Amy", "Zzorro");
++        assertThat(owners.searchByLastNamePrefix("", PageRequest.of(0, 100, ORDER)).getTotalElements())
++            .isEqualTo(owners.count());
++    }
++
++    @Test
++    void likeWildcardsAreLiteral() {
++        owner("Amy", "Zz_q");
++        owner("Bob", "Zzxq");
++        owner("Cat", "Zz%");
++        assertThat(owners.searchByLastNamePrefix("Zz\\_", PageRequest.of(0, 10, ORDER)).getContent())
++            .extracting(Owner::getFirstName).containsExactly("Amy");
++        assertThat(owners.searchByLastNamePrefix("Zz\\%", PageRequest.of(0, 10, ORDER)).getContent())
++            .extracting(Owner::getFirstName).containsExactly("Cat");
++    }
++}
+diff --git a/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java
+new file mode 100644
+index 0000000..17043df
+--- /dev/null
++++ b/spring-petclinic-customers-service/src/test/java/org/springframework/samples/petclinic/customers/web/OwnerResourceTest.java
+@@ -0,0 +1,77 @@
++package org.springframework.samples.petclinic.customers.web;
++
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
++import org.springframework.data.domain.PageImpl;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Pageable;
++import org.springframework.http.MediaType;
++import org.springframework.samples.petclinic.customers.model.Owner;
++import org.springframework.samples.petclinic.customers.model.OwnerRepository;
++import org.springframework.test.context.ActiveProfiles;
++import org.springframework.test.context.bean.override.mockito.MockitoBean;
++import org.springframework.test.web.servlet.MockMvc;
++
++import java.util.List;
++
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.eq;
++import static org.mockito.BDDMockito.given;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.verifyNoInteractions;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++@WebMvcTest(OwnerResource.class)
++@ActiveProfiles("test")
++class OwnerResourceTest {
++
++    @Autowired
++    MockMvc mvc;
++
++    @MockitoBean
++    OwnerRepository ownerRepository;
++
++    @MockitoBean
++    org.springframework.samples.petclinic.customers.web.mapper.OwnerEntityMapper mapper;
++
++    @Test
++    void searchReturnsPageEnvelope() throws Exception {
++        Owner owner = new Owner();
++        owner.setFirstName("Amy");
++        owner.setLastName("Smith");
++        given(ownerRepository.searchByLastNamePrefix(eq("Sm"), any(Pageable.class)))
++            .willReturn(new PageImpl<>(List.of(owner), PageRequest.of(1, 5), 6));
++
++        mvc.perform(get("/owners/search?lastName=Sm&page=1&size=5").accept(MediaType.APPLICATION_JSON))
++            .andExpect(status().isOk())
++            .andExpect(jsonPath("$.content[0].lastName").value("Smith"))
++            .andExpect(jsonPath("$.page").value(1))
++            .andExpect(jsonPath("$.size").value(5))
++            .andExpect(jsonPath("$.totalElements").value(6))
++            .andExpect(jsonPath("$.totalPages").value(2));
++    }
++
++    @Test
++    void searchDefaultsAndEscapesWildcards() throws Exception {
++        given(ownerRepository.searchByLastNamePrefix(any(), any(Pageable.class)))
++            .willReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
++
++        mvc.perform(get("/owners/search")).andExpect(status().isOk());
++        verify(ownerRepository).searchByLastNamePrefix(eq(""), eq(PageRequest.of(0, 20,
++            org.springframework.data.domain.Sort.by("lastName", "firstName", "id"))));
++
++        mvc.perform(get("/owners/search").param("lastName", "a_b%")).andExpect(status().isOk());
++        verify(ownerRepository).searchByLastNamePrefix(eq("a\\_b\\%"), any(Pageable.class));
++    }
++
++    @Test
++    void searchRejectsOutOfRangeParameters() throws Exception {
++        for (String q : List.of("size=0", "size=101", "page=-1")) {
++            mvc.perform(get("/owners/search?" + q)).andExpect(status().isBadRequest());
++        }
++        verifyNoInteractions(ownerRepository);
++    }
++}

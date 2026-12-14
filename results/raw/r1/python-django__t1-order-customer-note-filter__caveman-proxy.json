@@ -1,0 +1,30 @@
+{
+  "repo": "python-django",
+  "task": "t1-order-customer-note-filter",
+  "arm": "caveman-proxy",
+  "repeat": 1,
+  "score": 1.0,
+  "timed_out": false,
+  "wall_seconds": 105.6,
+  "diff_lines": 176,
+  "versions": {
+    "claude": "2.1.346 (Claude Code)",
+    "caveman": "5.1.0",
+    "graphify": "graphify 0.9.130",
+    "serena": "Serena 2.1.1.dev0"
+  },
+  "started_at": "2026-12-14T15:49:38",
+  "model": "claude-sonnet-5-5",
+  "is_error": false,
+  "cost_usd": 0.24415819999999996,
+  "num_turns": 14,
+  "duration_ms": 104361,
+  "input_tokens": 30,
+  "output_tokens": 5498,
+  "cache_read_tokens": 456582,
+  "cache_creation_tokens": 35865,
+  "total_input_tokens": 492477,
+  "tool_calls": {
+    "Bash": 13
+  }
+}

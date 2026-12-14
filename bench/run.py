@@ -23,6 +23,7 @@ MAX_TURNS = os.environ.get("BENCH_MAX_TURNS", "80")
 RUN_TIMEOUT_S = int(os.environ.get("BENCH_TIMEOUT_S", "1800"))
 PG = os.environ.get("BENCH_PG", "postgres://saleor:saleor@localhost:55432")
 _locks: dict[str, threading.Lock] = {}
+STOP = threading.Event()  # set when the subscription quota is exhausted
 
 
 def sh(cmd, cwd=None, env=None, check=True, **kw):
@@ -100,9 +101,11 @@ def versions() -> dict:
 
 def run_one(repo: str, task: str, arm: str, repeat: int, out_dir: Path, vers: dict) -> None:
     name = f"{repo}__{task}__{arm}"
-    if (out_dir / f"{name}.json").exists():
+    if (out_dir / f"{name}.json").exists() or STOP.is_set():
         return
     with _locks.setdefault(f"{repo}/{arm}", threading.Lock()):
+        if STOP.is_set():
+            return
         wd = prepare(repo, arm)
         reset(wd)
         cfg = config_dir(arm)
@@ -126,6 +129,12 @@ def run_one(repo: str, task: str, arm: str, repeat: int, out_dir: Path, vers: di
                 timed_out = True
         wall = time.time() - t0
         m = parse_stream(stream)
+        if m["rate_limited"]:  # don't store quota failures as results; resume re-runs them
+            STOP.set()
+            stream.unlink(missing_ok=True)
+            reset(wd)
+            print(f"[r{repeat}] {name}: usage limit / no result, stopping. Re-run the same command later.", flush=True)
+            return
         answer = out_dir / f"{name}.answer.md"
         answer.write_text(m["answer"])
         diff = sh(["git", "diff", "HEAD"], cwd=wd, check=False).stdout

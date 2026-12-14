@@ -60,3 +60,23 @@ def test_summarize_groups_by_repo_task_arm_with_median():
     assert a["mean_score"] == 2 / 3
     assert a["cost_vs_baseline_pct"] == -50.0
     assert s[("r", "t", "baseline")]["cost_vs_baseline_pct"] == 0.0
+
+
+def test_parse_stream_flags_usage_limit(tmp_path: Path):
+    stream = tmp_path / "s.jsonl"
+    stream.write_text(json.dumps({"type": "result", "is_error": True, "api_error_status": 429,
+                                  "api_error": "usage_limit_reached", "result": "limit"}) + "\n")
+    assert parse_stream(stream)["rate_limited"] is True
+
+
+def test_parse_stream_normal_run_not_rate_limited(tmp_path: Path):
+    stream = tmp_path / "s.jsonl"
+    stream.write_text(json.dumps({"type": "result", "is_error": False, "result": "ok"}) + "\n")
+    assert parse_stream(stream)["rate_limited"] is False
+
+
+def test_parse_stream_empty_stream_counts_as_rate_limited(tmp_path: Path):
+    # a run killed before any output (e.g. quota) must not be stored as a real 0-score result
+    stream = tmp_path / "s.jsonl"
+    stream.write_text("")
+    assert parse_stream(stream)["rate_limited"] is True
