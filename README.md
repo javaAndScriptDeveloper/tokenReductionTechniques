@@ -4,7 +4,7 @@ Can popular "save tokens" add-ons for Claude Code actually cut the cost of real 
 This repo runs the same production-style tasks on real open-source codebases with and without
 each technique, and records tokens, cost, turns, time and whether the task was solved.
 
-It backs the article *"I tried caveman, graphify and serena to cut my Claude Code bill"*
+It backs the article [*"Caveman, graphify, Serena: do token savers cut Claude Code cost?"*](https://codewithkyryl.dev/2026/12/15/claude-code-token-reduction-benchmark/)
 (DOU.ua, codewithkyryl.dev).
 
 ## What is compared
